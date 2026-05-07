@@ -11,3 +11,450 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <title>تعلم العبرية</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f5;color:#1a1a1a;max-width:480px;margin:0 auto;min-height:100vh}
+.header{background:#fff;border-bottom:1px solid #e5e5e5;padding:14px 16px 0;position:sticky;top:0;z-index:10}
+.header h1{font-size:17px;font-weight:600}
+.header p{font-size:12px;color:#888;margin-top:2px}
+.nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto;padding-bottom:1px}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex-shrink:0;padding:8px 14px;font-size:13px;border-radius:20px;border:none;background:#f0f0f0;color:#555;cursor:pointer;font-family:inherit}
+.nav button.active{background:#5340bb;color:#fff}
+.content{padding:16px}
+.section{display:none}
+.section.active{display:block}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-card{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stat-card .lbl{font-size:11px;color:#888}
+.stat-card .val{font-size:26px;font-weight:600;color:#1a1a1a;margin-top:2px}
+
+.streak-banner{background:linear-gradient(135deg,#5340bb,#7c6dd8);border-radius:14px;padding:14px 16px;color:#fff;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.streak-banner .num{font-size:32px;font-weight:700}
+.streak-banner .lbl{font-size:13px;opacity:.85;margin-top:2px}
+.streak-banner .icon{font-size:36px}
+
+.week-title{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.day-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f0f0f0}
+.day-item:last-child{border:none}
+.day-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.dot-today{background:#EEEDFE;color:#3C3489}
+.dot-future{background:#f0f0f0;color:#aaa}
+.dot-done{background:#EAF3DE;color:#3B6D11}
+.day-info{flex:1}
+.day-info .t{font-size:14px;color:#1a1a1a}
+.day-info .s{font-size:12px;color:#888;margin-top:2px}
+.day-mins{font-size:12px;color:#bbb}
+
+.phase-card{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.phase-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.phase-title{font-size:15px;font-weight:600}
+.badge{font-size:11px;padding:3px 10px;border-radius:20px}
+.badge-now{background:#EEEDFE;color:#3C3489}
+.badge-soon{background:#f0f0f0;color:#aaa}
+.badge-done{background:#EAF3DE;color:#3B6D11}
+.phase-desc{font-size:13px;color:#555;line-height:1.55}
+.phase-wk{font-size:11px;color:#aaa;margin-top:5px}
+
+.alph-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.lcard{background:#fff;border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.06);transition:transform .1s;position:relative}
+.lcard:active{transform:scale(.95)}
+.lcard .heb{font-size:30px;direction:rtl;line-height:1.2}
+.lcard .nm{font-size:11px;color:#888;margin-top:2px}
+.lcard .snd{font-size:11px;color:#5340bb;margin-top:1px}
+.lcard.learned::after{content:'✓';position:absolute;top:4px;left:4px;font-size:10px;color:#3B6D11;background:#EAF3DE;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;line-height:16px}
+.letter-detail{background:#fff;border-radius:16px;padding:20px;text-align:center;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:none}
+.letter-detail .big{font-size:80px;direction:rtl;line-height:1.1}
+.letter-detail .info{font-size:14px;color:#555;margin-top:10px}
+.letter-detail .ex{font-size:13px;color:#5340bb;margin-top:6px}
+
+.progress-bar{background:#eee;border-radius:4px;height:4px;margin-bottom:8px}
+.progress-fill{height:100%;border-radius:4px;background:#5340bb;transition:width .3s}
+.flash-counter{font-size:12px;color:#888;margin-bottom:14px}
+.flash-card{background:#fff;border-radius:18px;padding:32px 20px;text-align:center;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:14px;transition:transform .1s;user-select:none}
+.flash-card:active{transform:scale(.98)}
+.f-cat{font-size:11px;padding:3px 12px;border-radius:20px;background:#EEEDFE;color:#3C3489;margin-bottom:12px;display:inline-block}
+.f-heb{font-size:54px;direction:rtl;line-height:1.2}
+.f-trans{font-size:16px;color:#888;margin-top:6px}
+.f-ar{font-size:20px;color:#1a1a1a;margin-top:12px;display:none;font-weight:500}
+.f-hint{font-size:12px;color:#bbb;margin-top:12px}
+.card-btns{display:flex;gap:8px;margin-bottom:14px}
+.card-btns button{flex:1;padding:12px;font-size:14px;border-radius:12px;border:none;cursor:pointer;font-family:inherit;font-weight:500;transition:transform .1s}
+.card-btns button:active{transform:scale(.96)}
+.btn-hard{background:#FCEBEB;color:#A32D2D}
+.btn-next{background:#EEEDFE;color:#3C3489}
+.btn-easy{background:#EAF3DE;color:#3B6D11}
+.score-row{display:flex;gap:8px}
+.score-box{flex:1;text-align:center;padding:10px;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.score-box .sv{font-size:20px;font-weight:600}
+.score-box .sl{font-size:12px;color:#888}
+
+.quiz-q-box{background:#fff;border-radius:16px;padding:28px 20px;text-align:center;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.quiz-heb{font-size:52px;direction:rtl;line-height:1.2}
+.quiz-lbl{font-size:13px;color:#888;margin-top:8px}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.qopt{padding:14px 8px;border:1px solid #e5e5e5;border-radius:12px;background:#fff;font-size:14px;cursor:pointer;text-align:center;color:#1a1a1a;font-family:inherit;transition:transform .1s}
+.qopt:active{transform:scale(.97)}
+.qopt.correct{background:#EAF3DE;border-color:#97C459;color:#27500A;font-weight:600}
+.qopt.wrong{background:#FCEBEB;border-color:#F09595;color:#791F1F}
+.quiz-res{text-align:center;padding:12px;border-radius:12px;margin-bottom:12px;font-size:14px;display:none}
+.quiz-res.correct{background:#EAF3DE;color:#27500A}
+.quiz-res.wrong{background:#FCEBEB;color:#791F1F}
+.quiz-footer{display:flex;justify-content:space-between;align-items:center}
+.quiz-footer span{font-size:13px;color:#555}
+.quiz-footer button{padding:10px 18px;border-radius:20px;border:none;background:#5340bb;color:#fff;font-size:13px;cursor:pointer;font-family:inherit}
+
+.start-btn{display:block;width:100%;padding:14px;border-radius:14px;border:none;background:#5340bb;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:14px}
+
+.offline-banner{display:none;background:#fff3cd;color:#856404;padding:8px 16px;font-size:12px;text-align:center;border-bottom:1px solid #ffc107}
+</style>
+</head>
+<body>
+
+<div class="offline-banner" id="offline-banner">⚠️ أنت offline — التطبيق يشتغل بدون إنترنت</div>
+
+<div class="header">
+  <h1>🇮🇱 تعلم العبرية</h1>
+  <p>خطة شاملة من الصفر • <span id="header-streak">0</span> يوم متواصل 🔥</p>
+  <div class="nav">
+    <button class="active" onclick="show('home')">الرئيسية</button>
+    <button onclick="show('plan')">الخطة</button>
+    <button onclick="show('alph')">الأبجدية</button>
+    <button onclick="show('flash')">بطاقات</button>
+    <button onclick="show('quiz')">اختبار</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- HOME -->
+<div id="sec-home" class="section active">
+  <div class="streak-banner">
+    <div><div class="num" id="streak-num">0</div><div class="lbl">يوم متواصل 🔥</div></div>
+    <div class="icon">🏆</div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="lbl">إجمالي الأيام</div><div class="val" id="s-day">1</div></div>
+    <div class="stat-card"><div class="lbl">كلمات تعلمتها</div><div class="val" id="s-words">0</div></div>
+    <div class="stat-card"><div class="lbl">حروف حفظتها</div><div class="val" id="s-letters">0</div></div>
+    <div class="stat-card"><div class="lbl">مجموع النقاط</div><div class="val" id="s-points">0</div></div>
+  </div>
+  <div class="week-title">هذا الأسبوع — الأبجدية</div>
+  <div class="day-item"><div class="day-dot dot-today">اليوم</div><div class="day-info"><div class="t">الحروف الأولى א–ה</div><div class="s">Aleph, Bet, Gimel, Dalet, He</div></div><div class="day-mins">10 دق</div></div>
+  <div class="day-item"><div class="day-dot dot-future">2</div><div class="day-info"><div class="t">حروف ו–י</div><div class="s">Vav, Zayin, Chet, Tet, Yod</div></div><div class="day-mins">10 دق</div></div>
+  <div class="day-item"><div class="day-dot dot-future">3</div><div class="day-info"><div class="t">حروف כ–ס</div><div class="s">Kaf, Lamed, Mem, Nun, Samech</div></div><div class="day-mins">10 دق</div></div>
+  <div class="day-item"><div class="day-dot dot-future">4</div><div class="day-info"><div class="t">حروف ע–ת</div><div class="s">Ayin, Pe, Tzadi, Qof, Resh, Shin, Tav</div></div><div class="day-mins">10 دق</div></div>
+  <div class="day-item"><div class="day-dot dot-future">5</div><div class="day-info"><div class="t">مراجعة + أول 20 كلمة</div><div class="s">أرقام، ألوان، تحيات</div></div><div class="day-mins">15 دق</div></div>
+  <button class="start-btn" onclick="show('alph')">ابدأ درس اليوم — الأبجدية ←</button>
+</div>
+
+<!-- PLAN -->
+<div id="sec-plan" class="section">
+  <div class="phase-card"><div class="phase-top"><span class="phase-title">المرحلة 1 — الأبجدية</span><span class="badge badge-now">جارية</span></div><div class="phase-desc">تعلم الـ22 حرف والنطق الصحيح. ميزة كبيرة: الأبجديتان سامية وفيها تشابه كبير.</div><div class="phase-wk">الأسبوع 1–2 • هدف: تقرأ أي كلمة بصوت عالٍ</div></div>
+  <div class="phase-card"><div class="phase-top"><span class="phase-title">المرحلة 2 — مفردات أساسية</span><span class="badge badge-soon">قادمة</span></div><div class="phase-desc">500 كلمة يومية بنظام التكرار المتباعد. أرقام، تحيات، عائلة، طعام، أفعال شائعة.</div><div class="phase-wk">الأسبوع 3–6 • هدف: فهم جمل بسيطة</div></div>
+  <div class="phase-card"><div class="phase-top"><span class="phase-title">المرحلة 3 — قواعد أساسية</span><span class="badge badge-soon">قادمة</span></div><div class="phase-desc">مذكر/مؤنث، الفعل في الحاضر والماضي، الضمائر. أسهل من العربية بكتير!</div><div class="phase-wk">الأسبوع 7–12 • هدف: بناء جمل صحيحة</div></div>
+  <div class="phase-card"><div class="phase-top"><span class="phase-title">المرحلة 4 — محادثة يومية</span><span class="badge badge-soon">قادمة</span></div><div class="phase-desc">حوارات حقيقية: في المحل، الشارع، تعريف بالنفس. مسلسلات إسرائيلية بالترجمة.</div><div class="phase-wk">الأسبوع 13–18 • هدف: محادثة بسيطة مريحة</div></div>
+  <div class="phase-card"><div class="phase-top"><span class="phase-title">المرحلة 5 — قراءة وكتابة</span><span class="badge badge-soon">قادمة</span></div><div class="phase-desc">نصوص حقيقية، أخبار بسيطة، كتابة رسائل قصيرة. تطوير مستمر للمفردات.</div><div class="phase-wk">الأسبوع 19–24 • هدف: مستوى A2</div></div>
+</div>
+
+<!-- ALPHABET -->
+<div id="sec-alph" class="section">
+  <div class="letter-detail" id="let-detail">
+    <div class="big" id="det-h">א</div>
+    <div class="info" id="det-i">Aleph • صامت/أ</div>
+    <div class="ex" id="det-e">אבא = أب</div>
+  </div>
+  <div class="alph-grid" id="alph-grid"></div>
+</div>
+
+<!-- FLASHCARDS -->
+<div id="sec-flash" class="section">
+  <div class="progress-bar"><div class="progress-fill" id="f-prog" style="width:0%"></div></div>
+  <div class="flash-counter" id="f-cnt">0 / 20 كلمة</div>
+  <div class="flash-card" onclick="flip()" id="fcard">
+    <span class="f-cat" id="f-cat">تحيات</span>
+    <div class="f-heb" id="f-heb">שָׁלוֹם</div>
+    <div class="f-trans" id="f-trans">Shalom</div>
+    <div class="f-ar" id="f-ar">مرحبا / سلام</div>
+    <div class="f-hint" id="f-hint">اضغط لرؤية المعنى</div>
+  </div>
+  <div class="card-btns">
+    <button class="btn-hard" onclick="rate('hard')">صعب 😅</button>
+    <button class="btn-next" onclick="nxt()">التالي →</button>
+    <button class="btn-easy" onclick="rate('easy')">سهل ✓</button>
+  </div>
+  <div class="score-row">
+    <div class="score-box"><div class="sv" id="ec" style="color:#3B6D11">0</div><div class="sl">سهل</div></div>
+    <div class="score-box"><div class="sv" id="hc" style="color:#A32D2D">0</div><div class="sl">صعب</div></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="sec-quiz" class="section">
+  <div class="quiz-q-box">
+    <div class="quiz-heb" id="qq"></div>
+    <div class="quiz-lbl">ما معنى هذه الكلمة؟</div>
+  </div>
+  <div class="quiz-opts" id="qopts"></div>
+  <div class="quiz-res" id="qres"></div>
+  <div class="quiz-footer">
+    <span>نقاط: <strong id="qsc">0</strong></span>
+    <button onclick="nxtQ()">سؤال جديد ←</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ---- Data ----
+var ALP=[
+  {h:'א',n:'Aleph',s:'صامت / أ',e:'אבא = أب'},
+  {h:'ב',n:'Bet',s:'ب / ف',e:'בית = بيت'},
+  {h:'ג',n:'Gimel',s:'ج',e:'גדול = كبير'},
+  {h:'ד',n:'Dalet',s:'د',e:'דג = سمكة'},
+  {h:'ה',n:'He',s:'هـ',e:'הר = جبل'},
+  {h:'ו',n:'Vav',s:'و / ف',e:'ורד = وردة'},
+  {h:'ז',n:'Zayin',s:'ز',e:'זמן = وقت'},
+  {h:'ח',n:'Chet',s:'ح',e:'חם = حار'},
+  {h:'ט',n:'Tet',s:'ط',e:'טוב = جيد'},
+  {h:'י',n:'Yod',s:'ي',e:'ים = بحر'},
+  {h:'כ',n:'Kaf',s:'ك / خ',e:'כלב = كلب'},
+  {h:'ל',n:'Lamed',s:'ل',e:'לחם = خبز'},
+  {h:'מ',n:'Mem',s:'م',e:'מים = ماء'},
+  {h:'נ',n:'Nun',s:'ن',e:'נהר = نهر'},
+  {h:'ס',n:'Samech',s:'س',e:'ספר = كتاب'},
+  {h:'ע',n:'Ayin',s:'ع',e:'עין = عين'},
+  {h:'פ',n:'Pe',s:'ب / ف',e:'פה = فم'},
+  {h:'צ',n:'Tzadi',s:'ص',e:'צום = صوم'},
+  {h:'ק',n:'Qof',s:'ق',e:'קר = بارد'},
+  {h:'ר',n:'Resh',s:'ر',e:'ראש = رأس'},
+  {h:'ש',n:'Shin',s:'ش / س',e:'שמש = شمس'},
+  {h:'ת',n:'Tav',s:'ت',e:'תפוח = تفاحة'}
+];
+
+var WDS=[
+  {h:'שָׁלוֹם',t:'Shalom',ar:'مرحبا / سلام',c:'تحيات'},
+  {h:'תוֹדָה',t:'Toda',ar:'شكراً',c:'تحيات'},
+  {h:'כֵּן',t:'Ken',ar:'نعم',c:'أساسيات'},
+  {h:'לֹא',t:'Lo',ar:'لا',c:'أساسيات'},
+  {h:'בַּיִת',t:'Bayit',ar:'بيت',c:'مكان'},
+  {h:'מַיִם',t:'Mayim',ar:'ماء',c:'طعام'},
+  {h:'לֶחֶם',t:'Lechem',ar:'خبز',c:'طعام'},
+  {h:'טוֹב',t:'Tov',ar:'جيد / كويس',c:'صفات'},
+  {h:'גָּדוֹל',t:'Gadol',ar:'كبير',c:'صفات'},
+  {h:'קָטָן',t:'Katan',ar:'صغير',c:'صفات'},
+  {h:'אֶחָד',t:'Echad',ar:'واحد',c:'أرقام'},
+  {h:'שְׁתַּיִם',t:'Shtayim',ar:'اثنان',c:'أرقام'},
+  {h:'שָׁלוֹשׁ',t:'Shalosh',ar:'ثلاثة',c:'أرقام'},
+  {h:'יוֹם',t:'Yom',ar:'يوم',c:'وقت'},
+  {h:'לַיְלָה',t:'Laila',ar:'ليل',c:'وقت'},
+  {h:'אִישׁ',t:'Ish',ar:'رجل',c:'أشخاص'},
+  {h:'אִשָּׁה',t:'Isha',ar:'امرأة',c:'أشخاص'},
+  {h:'יֶלֶד',t:'Yeled',ar:'ولد',c:'أشخاص'},
+  {h:'כֶּלֶב',t:'Kelev',ar:'كلب',c:'حيوانات'},
+  {h:'חָתוּל',t:'Chatul',ar:'قطة',c:'حيوانات'}
+];
+
+// ---- State with localStorage ----
+var SAVE_KEY = 'hebrew_pwa_state';
+var ST = loadState();
+
+function loadState() {
+  try {
+    var s = localStorage.getItem(SAVE_KEY);
+    if (s) return JSON.parse(s);
+  } catch(e) {}
+  return {
+    day: 1,
+    words: 0,
+    letters: 0,
+    pts: 0,
+    fi: 0,
+    flipped: false,
+    easy: 0,
+    hard: 0,
+    qsc: 0,
+    qcur: null,
+    streak: 0,
+    lastDate: null,
+    learnedLetters: []
+  };
+}
+
+function saveState() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(ST)); } catch(e) {}
+}
+
+// ---- Streak logic ----
+function checkStreak() {
+  var today = new Date().toDateString();
+  if (ST.lastDate === null) {
+    ST.streak = 1;
+    ST.lastDate = today;
+  } else if (ST.lastDate !== today) {
+    var last = new Date(ST.lastDate);
+    var now = new Date(today);
+    var diff = Math.round((now - last) / (1000*60*60*24));
+    if (diff === 1) ST.streak++;
+    else if (diff > 1) ST.streak = 1;
+    ST.lastDate = today;
+    ST.day++;
+  }
+  saveState();
+}
+
+// ---- Offline detection ----
+window.addEventListener('online', function(){ document.getElementById('offline-banner').style.display='none'; });
+window.addEventListener('offline', function(){ document.getElementById('offline-banner').style.display='block'; });
+if (!navigator.onLine) document.getElementById('offline-banner').style.display='block';
+
+// ---- Service Worker ----
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js').then(function(reg) {
+      console.log('SW registered');
+    }).catch(function(e) {
+      console.log('SW error', e);
+    });
+  });
+}
+
+// ---- Navigation ----
+function show(id) {
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active')});
+  document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('active')});
+  document.getElementById('sec-'+id).classList.add('active');
+  var map={home:0,plan:1,alph:2,flash:3,quiz:4};
+  if(map[id]!==undefined) document.querySelectorAll('.nav button')[map[id]].classList.add('active');
+  if(id==='alph') buildAlph();
+  if(id==='quiz') buildQuiz();
+}
+
+// ---- Alphabet ----
+function buildAlph() {
+  var g=document.getElementById('alph-grid');
+  if(g.children.length>0) {
+    // refresh learned state
+    g.querySelectorAll('.lcard').forEach(function(card, i){
+      if(ST.learnedLetters.indexOf(i) > -1) card.classList.add('learned');
+    });
+    return;
+  }
+  ALP.forEach(function(l,i){
+    var d=document.createElement('div');
+    d.className='lcard' + (ST.learnedLetters.indexOf(i)>-1?' learned':'');
+    d.innerHTML='<div class="heb">'+l.h+'</div><div class="nm">'+l.n+'</div><div class="snd">'+l.s+'</div>';
+    d.onclick=function(){
+      document.getElementById('det-h').textContent=l.h;
+      document.getElementById('det-i').textContent=l.n+' • '+l.s;
+      document.getElementById('det-e').textContent=l.e;
+      document.getElementById('let-detail').style.display='block';
+      if(ST.learnedLetters.indexOf(i)===-1){
+        ST.learnedLetters.push(i);
+        d.classList.add('learned');
+      }
+      ST.letters=ST.learnedLetters.length;
+      ST.pts+=2;
+      updSt();
+      saveState();
+    };
+    g.appendChild(d);
+  });
+}
+
+// ---- Flashcards ----
+function updFC() {
+  var w=WDS[ST.fi];
+  document.getElementById('f-heb').textContent=w.h;
+  document.getElementById('f-trans').textContent=w.t;
+  document.getElementById('f-ar').textContent=w.ar;
+  document.getElementById('f-cat').textContent=w.c;
+  document.getElementById('f-ar').style.display='none';
+  document.getElementById('f-hint').textContent='اضغط لرؤية المعنى';
+  ST.flipped=false;
+  var p=Math.round((ST.fi/WDS.length)*100);
+  document.getElementById('f-prog').style.width=p+'%';
+  document.getElementById('f-cnt').textContent=ST.fi+' / '+WDS.length+' كلمة';
+  document.getElementById('ec').textContent=ST.easy;
+  document.getElementById('hc').textContent=ST.hard;
+}
+
+function flip() {
+  if(!ST.flipped){
+    document.getElementById('f-ar').style.display='block';
+    document.getElementById('f-hint').textContent='قيّم نفسك';
+    ST.flipped=true;
+  }
+}
+
+function rate(r) {
+  if(r==='easy'){ST.easy++;ST.pts+=5;}
+  else{ST.hard++;ST.pts+=2;}
+  nxt();
+}
+
+function nxt() {
+  ST.fi=(ST.fi+1)%WDS.length;
+  ST.words=Math.max(ST.words,ST.fi+1);
+  updSt(); updFC(); saveState();
+}
+
+// ---- Stats ----
+function updSt() {
+  document.getElementById('s-day').textContent=ST.day;
+  document.getElementById('s-words').textContent=ST.words;
+  document.getElementById('s-letters').textContent=ST.letters;
+  document.getElementById('s-points').textContent=ST.pts;
+  document.getElementById('streak-num').textContent=ST.streak;
+  document.getElementById('header-streak').textContent=ST.streak;
+}
+
+// ---- Quiz ----
+function buildQuiz() {
+  var i=Math.floor(Math.random()*WDS.length);
+  ST.qcur=WDS[i];
+  document.getElementById('qq').textContent=ST.qcur.h;
+  document.getElementById('qres').style.display='none';
+  var opts=[ST.qcur.ar];
+  while(opts.length<4){var r=WDS[Math.floor(Math.random()*WDS.length)].ar;if(opts.indexOf(r)===-1)opts.push(r);}
+  opts.sort(function(){return Math.random()-.5});
+  var c=document.getElementById('qopts');
+  c.innerHTML='';
+  opts.forEach(function(o){
+    var b=document.createElement('button');
+    b.className='qopt';
+    b.textContent=o;
+    b.onclick=function(){checkQ(o,b)};
+    c.appendChild(b);
+  });
+}
+
+function checkQ(ans,btn) {
+  document.querySelectorAll('.qopt').forEach(function(b){b.onclick=null});
+  var res=document.getElementById('qres');
+  if(ans===ST.qcur.ar){
+    btn.classList.add('correct');
+    res.className='quiz-res correct';
+    res.textContent='✓ صح! '+ST.qcur.h+' = '+ST.qcur.ar;
+    ST.qsc+=10; ST.pts+=10;
+    document.getElementById('qsc').textContent=ST.qsc;
+    updSt(); saveState();
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.qopt').forEach(function(b){if(b.textContent===ST.qcur.ar)b.classList.add('correct')});
+    res.className='quiz-res wrong';
+    res.textContent='✗ الجواب الصح: '+ST.qcur.ar;
+  }
+  res.style.display='block';
+}
+
+function nxtQ(){buildQuiz();}
+
+// ---- Init ----
+checkStreak();
+updFC();
+updSt();
+</script>
+</body>
+</html>
